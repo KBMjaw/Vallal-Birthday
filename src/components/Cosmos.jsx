@@ -240,8 +240,8 @@ function Universe({ phase }) {
 
     for (const m of [starMat, galMat, gal2Mat]) {
       m.uniforms.uTime.value = t
-      m.uniforms.uOpacity.value = damp(m.uniforms.uOpacity.value, visible, phase === 'bang' ? 12 : 1.1, dt)
-      m.uniforms.uCollapse.value = damp(m.uniforms.uCollapse.value, collapse, phase === 'converge' ? 0.9 : 3, dt)
+      m.uniforms.uOpacity.value = damp(m.uniforms.uOpacity.value, visible, phase === 'bang' ? 12 : 2.2, dt)
+      m.uniforms.uCollapse.value = damp(m.uniforms.uCollapse.value, collapse, phase === 'converge' ? 2.2 : 3, dt)
     }
     if (g1.current) g1.current.rotation.y += dt * 0.05
     if (g2.current) {
@@ -275,7 +275,7 @@ function Universe({ phase }) {
 
     // Camera: slow cinematic drift forward, shake at the bang
     const baseZ = phase === 'stars' ? 46 : phase === 'converge' ? 38 : 60
-    camera.position.z = damp(camera.position.z, baseZ, 0.35, dt)
+    camera.position.z = damp(camera.position.z, baseZ, 0.8, dt)
     const shake = phase === 'bang' ? Math.max(0, 0.9 - bangT.current) * 0.8 : 0
     camera.position.x = Math.sin(t * 0.07) * 4 + (Math.random() - 0.5) * shake
     camera.position.y = 6 + Math.cos(t * 0.05) * 2 + (Math.random() - 0.5) * shake

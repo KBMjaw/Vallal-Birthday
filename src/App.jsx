@@ -4,17 +4,17 @@ import UploadScene from './scenes/UploadScene.jsx'
 import IntroScene from './scenes/IntroScene.jsx'
 import BirthScene from './scenes/BirthScene.jsx'
 import TransformScene from './scenes/TransformScene.jsx'
-import JourneyScene from './scenes/JourneyScene.jsx'
+import StoryScene from './scenes/StoryScene.jsx'
 import FinaleScene from './scenes/FinaleScene.jsx'
 import { SoundToggle } from './components/Controls.jsx'
 import { sound } from './lib/audio.js'
-import { runAgeTransformation } from './lib/ageApi.js'
+import { runAgeTransformation, findFamilyPhotos } from './lib/ageApi.js'
 import { loadSession, saveSession } from './lib/storage.js'
 
 const fade = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, transition: { duration: 1.1, ease: 'easeInOut' } },
+  animate: { opacity: 1, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, transition: { duration: 0.5, ease: 'easeInOut' } },
 }
 
 export default function App() {
@@ -22,15 +22,20 @@ export default function App() {
   const [photo, setPhoto] = useState(() => loadSession()?.photo || null)
   const [ai, setAi] = useState({ status: 'idle', progress: null, result: null })
   const abortRef = useRef(null)
+  const aiHashRef = useRef(null)
+  const [familyPhotos, setFamilyPhotos] = useState({ wedding: null, family: null })
 
   useEffect(() => {
     sound.prepare()
+    findFamilyPhotos().then(setFamilyPhotos)
     // Warm up the 3D universe bundle while the upload screen is showing.
     const id = setTimeout(() => import('./components/Cosmos.jsx'), 1500)
     return () => clearTimeout(id)
   }, [])
 
   const startAI = useCallback((p) => {
+    if (aiHashRef.current === p.hash) return // already running / done for this photo
+    aiHashRef.current = p.hash
     abortRef.current?.abort()
     const ctrl = new AbortController()
     abortRef.current = ctrl
@@ -55,7 +60,7 @@ export default function App() {
     sound.unlock()
     sound.setLevel(0.6)
     sound.startMusic()
-    if (ai.status === 'idle' && photo) startAI(photo)
+    if (photo) startAI(photo)
     setStage('intro')
   }
 
@@ -68,7 +73,7 @@ export default function App() {
       <AnimatePresence mode="wait">
         {stage === 'upload' && (
           <motion.div key="upload" className="absolute inset-0" {...fade}>
-            <UploadScene initialPhoto={photo} onContinue={handleContinue} />
+            <UploadScene initialPhoto={photo} onPhotoReady={startAI} onContinue={handleContinue} />
           </motion.div>
         )}
         {stage === 'intro' && (
@@ -83,12 +88,12 @@ export default function App() {
         )}
         {stage === 'transform' && (
           <motion.div key="transform" className="absolute inset-0" {...fade}>
-            <TransformScene photo={photo} ai={ai} onSkipWait={useFallbackNow} onDone={() => setStage('journey')} />
+            <TransformScene photo={photo} ai={ai} onSkipWait={useFallbackNow} onDone={() => setStage('story')} />
           </motion.div>
         )}
-        {stage === 'journey' && (
-          <motion.div key="journey" className="absolute inset-0" {...fade}>
-            <JourneyScene photo={photo} ai={ai.result} onDone={() => setStage('finale')} />
+        {stage === 'story' && (
+          <motion.div key="story" className="absolute inset-0" {...fade}>
+            <StoryScene ai={ai.result} familyPhotos={familyPhotos} onDone={() => setStage('finale')} />
           </motion.div>
         )}
         {stage === 'finale' && (

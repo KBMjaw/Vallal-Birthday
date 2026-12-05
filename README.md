@@ -3,31 +3,26 @@
 A cinematic, single-page birthday surprise built with **React + Vite, Tailwind CSS,
 Framer Motion and React Three Fiber**.
 
-## The experience
-1. **Upload** – white & orange screen: *"Mr. Karthik, Please Upload Your Photo"* (camera or gallery, preview, Continue).
-2. **Intro** – screen darkens, his photo appears, the two questions, then a 3D universe
-   (stars, galaxies, nebulae) collapses into a **Big Bang**.
-3. **Birth** – *December 5, 1992 · The beginning of a beautiful journey…* (illustrated newborn).
-4. **Age transformation** – newborn → toddler → child → school boy → teenager → young adult → his uploaded photo.
-5. **Life journey** – scrolling chapters: Childhood, Growing Up, Marriage (≈2018, marked approximate),
-   Family (Nandhana Sri, about 7), Sri Vallal Agency · Branch MD, Personality, *Vanakam nga!*
-6. **Finale** – golden glow portrait, fireworks, confetti and the Tamil & English wishes. Replay button.
+## The experience (~40 seconds after Continue)
+1. **Upload** – white & orange screen. AI starts working the moment the photo is chosen.
+2. **Intro (~10 s)** – his photo, the two questions, 3D universe → **Big Bang**.
+3. **Birth (~3 s)** – *December 5, 1992 · The beginning of a beautiful journey…*
+4. **AI age journey (~8 s)** – AI portraits made from his photo at 3, 7, 12, 17 and 23 → his real photo.
+5. **Story (~11 s, auto-play, tap to skip ahead)** – Marriage with Mathi (≈2018), Nandhana Sri (about 7),
+   Sri Vallal Agency · Branch MD, personality + *Vanakam nga!*
+6. **Finale** – fireworks, and **"இனிய பிறந்தநாள் வாழ்த்துக்கள் கார்த்தி மாமா"** spelled out letter by letter
+   (and spoken aloud if the phone has a Tamil voice), then the English wishes and Replay.
 
-Sound on/off is top-right. The music is an original score generated in the browser
-(no external audio). A refresh keeps the uploaded photo (session storage) and returns to the upload screen.
+## AI (Vercel AI Gateway)
+`api/age.js` sends his photo to an image-editing model through **Vercel AI Gateway**
+(default `google/gemini-2.5-flash-image`, override with `AI_IMAGE_MODEL`) and asks for the same face at
+different ages plus a wedding-day portrait. Auth is automatic on Vercel (project OIDC token); or set
+`AI_GATEWAY_API_KEY`. Nothing secret reaches the browser. 6 images ≈ US$0.25 per run.
+If the AI isn't available or takes longer than 15 s, an illustrated (clearly labelled) journey plays instead.
 
-## AI age transformation
-`api/age.js` is a Vercel serverless function that runs the identity-preserving
-age-transformation model **SAM** (`yuval-alaluf/sam`) on Replicate, using the uploaded photo.
-
-* Set `REPLICATE_API_TOKEN` in Vercel → Project → Settings → Environment Variables. The key stays on
-  the server and is never sent to the browser.
-* Optional: `AGE_MODEL` (default `yuval-alaluf/sam`) or `AGE_MODEL_VERSION` to pin a version.
-* AI runs in the background from the moment he presses Continue (≈30 s of intro covers the wait).
-* **Without a token, or if the AI fails/times out**, the site plays an *illustrated* age journey
-  (golden line-art face that grows up) and clearly labels it
-  "Artistic illustration of the years · not an AI transformation". It never claims AI was used when it wasn't.
-* Privacy: the photo is only sent to Replicate when a token is configured.
+## Real wedding / family photos
+Add `public/photos/wedding.jpg` and `public/photos/family.jpg` (see `public/photos/README.md`) and push.
+They replace the AI wedding portrait and the family star artwork.
 
 ## Accuracy
 Only facts given in the brief are shown. The marriage year (≈2018) and Nandhana Sri's age (about 7)
@@ -44,5 +39,4 @@ npm install
 npm run dev        # http://localhost:5173 (the /api route needs `vercel dev`)
 npm run build
 ```
-Deploy: import this GitHub repo at vercel.com/new (framework preset **Vite** is detected), add
-`REPLICATE_API_TOKEN`, deploy.
+Deploy: push to GitHub; Vercel redeploys automatically.

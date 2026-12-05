@@ -6,12 +6,12 @@ import useLatest from '../lib/useLatest.js'
 const Cosmos = lazy(() => import('../components/Cosmos.jsx'))
 
 // Timeline (ms) of the opening sequence
-const T = { photo: 300, q1: 2200, q2: 7600, cosmos: 13000, converge: 20500, bang: 24000, done: 29500 }
+const T = { photo: 150, q1: 600, q2: 3300, cosmos: 5900, converge: 7600, bang: 8700, done: 10200 }
 
 const line = {
   initial: { opacity: 0, y: 14, filter: 'blur(8px)' },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.8, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, y: -10, filter: 'blur(8px)', transition: { duration: 1.2 } },
+  animate: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, y: -10, filter: 'blur(8px)', transition: { duration: 0.6 } },
 }
 
 export default function IntroScene({ photo, onDone }) {
@@ -25,11 +25,11 @@ export default function IntroScene({ photo, onDone }) {
       setTimeout(() => setT('q2'), T.q2),
       setTimeout(() => {
         setT('cosmos')
-        sound.swell(6)
+        sound.swell(3)
       }, T.cosmos),
       setTimeout(() => {
         setT('converge')
-        sound.swell(3.4)
+        sound.swell(1.3)
       }, T.converge),
       setTimeout(() => {
         setT('bang')
@@ -48,7 +48,7 @@ export default function IntroScene({ photo, onDone }) {
   return (
     <div className="letterbox relative h-full w-full overflow-hidden bg-black">
       <Suspense fallback={null}>
-        <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: at('cosmos') ? 1 : 0 }} transition={{ duration: 2 }}>
+        <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: at('cosmos') ? 1 : 0 }} transition={{ duration: 1.2 }}>
           <Cosmos phase={phase} />
         </motion.div>
       </Suspense>
@@ -60,8 +60,8 @@ export default function IntroScene({ photo, onDone }) {
             key="photo"
             className="absolute inset-0 flex items-center justify-center"
             initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1, transition: { duration: 3, ease: [0.22, 1, 0.36, 1] } }}
-            exit={{ opacity: 0, scale: 0.05, filter: 'brightness(4) blur(6px)', transition: { duration: 2.6, ease: [0.7, 0, 0.84, 0] } }}
+            animate={{ opacity: 1, scale: 1, transition: { duration: 1.4, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, scale: 0.05, filter: 'brightness(4) blur(6px)', transition: { duration: 1.4, ease: [0.7, 0, 0.84, 0] } }}
           >
             <div className="relative -mt-[18vh] sm:-mt-[14vh]">
               <div className="absolute -inset-6 rounded-full bg-gold/20 blur-3xl" />
@@ -98,7 +98,7 @@ export default function IntroScene({ photo, onDone }) {
             key="flash"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,#fffaf0_0%,#f3dfb0_35%,rgba(226,194,125,0)_75%)]"
             initial={{ opacity: 0 }}
-            animate={{ opacity: [0, 1, 0.85, 0], transition: { duration: 3.2, times: [0, 0.06, 0.25, 1] } }}
+            animate={{ opacity: [0, 1, 0.85, 0], transition: { duration: 2, times: [0, 0.06, 0.25, 1] } }}
             exit={{ opacity: 0 }}
           />
         )}

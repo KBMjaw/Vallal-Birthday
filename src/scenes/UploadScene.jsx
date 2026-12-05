@@ -4,7 +4,7 @@ import GoldParticles from '../components/GoldParticles.jsx'
 import { preparePhoto, hashString } from '../lib/image.js'
 import { LOGO_SRC } from '../lib/brand.js'
 
-export default function UploadScene({ initialPhoto, onContinue }) {
+export default function UploadScene({ initialPhoto, onPhotoReady, onContinue }) {
   const [photo, setPhoto] = useState(initialPhoto)
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState('')
@@ -19,7 +19,9 @@ export default function UploadScene({ initialPhoto, onContinue }) {
     try {
       const prepared = await preparePhoto(file, setProgress)
       const hash = await hashString(prepared.ai)
-      setPhoto({ ...prepared, hash })
+      const p = { ...prepared, hash }
+      setPhoto(p)
+      onPhotoReady?.(p) // start the AI portraits right away, while he presses Continue
     } catch (e) {
       setError(e.message || 'Something went wrong with that photo. Please try another.')
     } finally {

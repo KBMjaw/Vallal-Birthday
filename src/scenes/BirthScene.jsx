@@ -10,9 +10,9 @@ export default function BirthScene({ onDone }) {
 
   useEffect(() => {
     const ids = [
-      setTimeout(() => setStep(1), 1800),
-      setTimeout(() => setStep(2), 4200),
-      setTimeout(() => done.current(), 12500),
+      setTimeout(() => setStep(1), 400),
+      setTimeout(() => setStep(2), 1300),
+      setTimeout(() => done.current(), 3300),
     ]
     return () => ids.forEach(clearTimeout)
   }, [done])
@@ -33,7 +33,7 @@ export default function BirthScene({ onDone }) {
         className="relative z-10 w-[min(68vw,320px)] sm:w-[340px]"
         initial={{ opacity: 0, scale: 0.85, filter: 'blur(14px)' }}
         animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 3.2, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
       >
         <motion.div animate={{ y: [0, -6, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
           <IllustratedFace age={0} className="h-auto w-full" />
@@ -48,7 +48,7 @@ export default function BirthScene({ onDone }) {
               className="gold-text glow-gold font-serif text-4xl font-medium tracking-wide sm:text-6xl"
               initial={{ opacity: 0, y: 12, letterSpacing: '0.3em' }}
               animate={{ opacity: 1, y: 0, letterSpacing: '0.04em' }}
-              transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
             >
               December 5, 1992
             </motion.p>
@@ -59,7 +59,7 @@ export default function BirthScene({ onDone }) {
               className="mt-4 font-serif text-xl text-warm/85 italic sm:text-2xl"
               initial={{ opacity: 0, filter: 'blur(6px)' }}
               animate={{ opacity: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 2 }}
+              transition={{ duration: 1 }}
             >
               The beginning of a beautiful journey…
             </motion.p>

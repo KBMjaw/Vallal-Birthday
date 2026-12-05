@@ -3,7 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/age.js": { "maxDuration": 30 }
+    "api/age.js": { "maxDuration": 60 }
   },
   "headers": [
     {

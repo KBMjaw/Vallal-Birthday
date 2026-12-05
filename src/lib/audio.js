@@ -189,6 +189,7 @@ class Sound {
           'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
       }
       this.audio?.play().catch(() => {})
+      window.speechSynthesis?.getVoices() // load voice list early
     } catch {
       /* ignore */
     }
@@ -241,6 +242,29 @@ class Sound {
   subscribe(fn) {
     this.listeners.add(fn)
     return () => this.listeners.delete(fn)
+  }
+
+  /** Speak a line with a Tamil voice if the device has one (no-op otherwise or when muted). */
+  speak(text, lang = 'ta') {
+    try {
+      const synth = window.speechSynthesis
+      if (!synth || this.muted) return false
+      const voices = synth.getVoices()
+      const voice = voices.find((v) => v.lang?.toLowerCase().startsWith(lang))
+      if (!voice) return false
+      const u = new SpeechSynthesisUtterance(text)
+      u.voice = voice
+      u.lang = voice.lang
+      u.rate = 0.85
+      u.pitch = 1.05
+      this.fadeTo(0.25, 400) // duck the music under the voice
+      u.onend = () => this.fadeTo(this.muted ? 0 : this.targetVol, 1200)
+      synth.cancel()
+      synth.speak(u)
+      return true
+    } catch {
+      return false
+    }
   }
 
   // ---- Sound effects ----

@@ -9,23 +9,23 @@ import useLatest from '../lib/useLatest.js'
 const BIRTH_YEAR = 1992
 const STAGES = [
   { age: 0, title: 'Newborn' },
-  { age: 1, title: 'Little one' },
   { age: 3, title: 'Toddler' },
-  { age: 6, title: 'Young child' },
-  { age: 10, title: 'School days' },
-  { age: 15, title: 'Teenager' },
-  { age: 21, title: 'Young adult' },
+  { age: 7, title: 'School days' },
+  { age: 12, title: 'Young boy' },
+  { age: 17, title: 'Teenager' },
+  { age: 23, title: 'Young man' },
 ]
 const stageFor = (age) => [...STAGES].reverse().find((s) => Math.floor(age + 0.001) >= s.age) || STAGES[0]
 const yearFor = (age) => BIRTH_YEAR + Math.floor(age + 0.001)
-const FRAME_MS = 2700
+const FRAME_MS = 1350
+const MAX_WAIT_MS = 15000
 
 function Waiting({ progress, onSkip }) {
-  const [canSkip, setCanSkip] = useState(false)
+  const skip = useLatest(onSkip)
   useEffect(() => {
-    const id = setTimeout(() => setCanSkip(true), 20000)
+    const id = setTimeout(() => skip.current(), MAX_WAIT_MS)
     return () => clearTimeout(id)
-  }, [])
+  }, [skip])
   return (
     <motion.div key="wait" className="flex flex-col items-center text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="relative h-40 w-40">
@@ -40,20 +40,10 @@ function Waiting({ progress, onSkip }) {
         />
         <div className="absolute inset-0 flex items-center justify-center font-serif text-3xl text-gold-soft">∞</div>
       </div>
-      <p className="mt-8 font-serif text-2xl text-warm italic sm:text-3xl">Tracing your journey through time…</p>
+      <p className="mt-8 font-serif text-2xl text-warm italic sm:text-3xl">Turning back time…</p>
       <p className="mt-3 font-sans text-xs tracking-[0.25em] text-warm/50 uppercase">
-        {progress ? `AI is creating your portraits · ${progress.done} of ${progress.total}` : 'Connecting to the AI studio'}
+        {progress ? `AI is recreating your younger years · ${progress.done} of ${progress.total}` : 'AI is recreating your younger years'}
       </p>
-      {canSkip && (
-        <motion.button
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          onClick={onSkip}
-          className="mt-8 font-sans text-xs tracking-[0.2em] text-gold/70 uppercase underline-offset-4 hover:underline"
-        >
-          Continue with an illustrated journey
-        </motion.button>
-      )}
     </motion.div>
   )
 }
@@ -65,7 +55,7 @@ function Frame({ children, k }) {
       className="absolute inset-0"
       initial={{ opacity: 0, scale: 1.05, filter: 'blur(12px)' }}
       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)', transition: { duration: 1.6, ease: [0.22, 1, 0.36, 1] } }}
-      exit={{ opacity: 0, scale: 0.98, filter: 'blur(12px)', transition: { duration: 1.4 } }}
+      exit={{ opacity: 0, scale: 0.98, filter: 'blur(12px)', transition: { duration: 0.8 } }}
     >
       {children}
     </motion.div>
@@ -74,11 +64,16 @@ function Frame({ children, k }) {
 
 export default function TransformScene({ photo, ai, onSkipWait, onDone }) {
   const done = useLatest(onDone)
-  const ready = ai.status === 'done'
-  const mode = ready ? ai.result?.mode : null
+  // Lock in the first result we get, so a late AI answer can't change the scene mid-play.
+  const [locked, setLocked] = useState(null)
+  useEffect(() => {
+    if (!locked && ai.status === 'done') setLocked(ai.result || { mode: 'fallback' })
+  }, [ai, locked])
+  const ready = Boolean(locked)
+  const mode = locked?.mode || null
   const aiFrames = useMemo(
-    () => (mode === 'ai' ? [...ai.result.frames].sort((a, b) => a.age - b.age) : []),
-    [mode, ai.result],
+    () => (mode === 'ai' ? [...locked.frames].sort((a, b) => a.age - b.age) : []),
+    [mode, locked],
   )
   const [loaded, setLoaded] = useState(false)
   const [index, setIndex] = useState(0) // AI mode frame index
@@ -112,19 +107,19 @@ export default function TransformScene({ photo, ai, onSkipWait, onDone }) {
       }, FRAME_MS)
       return () => clearInterval(id)
     }
-    const controls = animate(0, 21, {
-      duration: 16,
+    const controls = animate(0, 23, {
+      duration: 6.5,
       ease: [0.45, 0, 0.55, 1],
       onUpdate: setAge,
-      onComplete: () => setTimeout(() => setPresent(true), 900),
+      onComplete: () => setTimeout(() => setPresent(true), 300),
     })
     return () => controls.stop()
   }, [loaded, mode, aiFrames])
 
   useEffect(() => {
     if (!present) return
-    const a = setTimeout(() => setShowNext(true), 4200)
-    const b = setTimeout(() => done.current(), 11000)
+    const a = setTimeout(() => setShowNext(true), 99999)
+    const b = setTimeout(() => done.current(), 2300)
     return () => {
       clearTimeout(a)
       clearTimeout(b)
@@ -209,7 +204,7 @@ export default function TransformScene({ photo, ai, onSkipWait, onDone }) {
                   className="mt-2 font-serif text-xl text-warm/85 italic sm:text-2xl"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: 1.2, duration: 1.5 }}
+                  transition={{ delay: 0.5, duration: 0.8 }}
                 >
                   …and here you are.
                 </motion.p>
